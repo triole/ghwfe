@@ -60,7 +60,7 @@ fi
 
 ld_git_commit_hash="$(git rev-parse HEAD)"
 ld_repo_url="$(
-  git remote -v | grep -Po "[^\s]+(?= \(fetch\))" | xargs |
+  git remote -v | grep "github" | grep -Po "[^\s]+(?= \(fetch\))" | xargs |
     sed "s|:|/|g" | sed -E "s|^[^@]+@|https://|g"
 )"
 ld_date=$(LANG=en_us_88591 date)
