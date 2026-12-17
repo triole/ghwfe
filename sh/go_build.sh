@@ -84,7 +84,9 @@ update_modules() {
   if [[ "${subfol_src}" == "1" ]]; then
     cd ..
   fi
-  _rcmd "go mod init ${app_name}"
+  if [[ ! -f "go.mod" ]]; then
+    _rcmd "go mod init ${app_name}"
+  fi
   _rcmd "go mod tidy"
 }
 
