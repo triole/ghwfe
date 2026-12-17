@@ -27,18 +27,30 @@ tempfile="/tmp/golang.tar.gz"
 export GOPATH="${HOME}/go"
 export GOROOT="${target_folder}"
 
-get_latest_go_download_url() {
-  url="https://golang.org/dl"
-  r=$(
-    curl -sL ${url} |
-      grep -Po '(?<=href=").*linux-amd64.tar.gz(?=")' |
-      head -n 1
-  )
-  echo "${url:0:-3}${r}"
+get_go_download_url() {
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "[error] jq is required to resolve the Go download url" >&2
+    exit 1
+  fi
+
+  api_url="https://go.dev/dl/?mode=json"
+  jq_filter='.[0].files[] | select(.os=="linux" and .arch=="amd64" and .kind=="archive") | .filename'
+  if [[ -n "${GO_VERSION:-}" ]]; then
+    api_url="${api_url}&include=all"
+    version="${GO_VERSION#go}"
+    jq_filter=".[] | select(.version == \"go${version}\") | .files[] | select(.os==\"linux\" and .arch==\"amd64\" and .kind==\"archive\") | .filename"
+  fi
+
+  filename="$(curl -fsSL "${api_url}" | jq -r "${jq_filter}" | head -n 1)"
+  if [[ -z "${filename}" || "${filename}" == "null" ]]; then
+    echo "[error] unable to resolve Go download for version '${GO_VERSION:-latest}'" >&2
+    exit 1
+  fi
+  echo "https://go.dev/dl/${filename}"
 }
 
 _rcmd mkdir -p \"${target_folder}\"
-_rcmd curl -sL \"$(get_latest_go_download_url)\" -o \"${tempfile}\"
+_rcmd curl -fsSL \"$(get_go_download_url)\" -o \"${tempfile}\"
 _rcmd ${sudo}tar -xf \"${tempfile}\" --directory \"${target_folder}\" --strip-components 1
 
 _rcmd ls -la "${target_folder}"
