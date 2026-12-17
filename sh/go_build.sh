@@ -90,9 +90,9 @@ update_modules() {
   _rcmd "go mod tidy"
 }
 
-cd "${source_folder}"
+cd "${source_folder}" || exit 1
 update_modules
-cd "${source_folder}"
+cd "${source_folder}" || exit 1
 
 echo -e "\nSource folder \"$(pwd)\" layout:"
 ls
