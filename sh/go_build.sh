@@ -63,7 +63,7 @@ ld_repo_url="$(
   git remote get-url origin 2>/dev/null |
     sed -E "s|^git@([^:]+):|https://\1/|"
 )"
-ld_date=$(LANG=en_us_88591 date)
+ld_date="$(git log -1 --format=%cI)"
 
 source_folder="${SOURCE_FOLDER}"
 if [[ -z "${source_folder}" ]]; then
@@ -108,7 +108,7 @@ fi
 for arch in "${architectures[@]}"; do
   arch_name="$(echo "${arch}" | grep -Po ".*(?=:)" | sed -E 's|armv([0-9]+)[a-z]*|arm\1|g')"
   arch="$(echo "${arch}" | grep -Po "[^:]+$")"
-  _rcmd "CGO_ENABLED=0 ${arch} go build ${BUILD_ARGS} \
+  _rcmd "CGO_ENABLED=0 ${arch} go build -trimpath ${BUILD_ARGS} \
         -o ${target_folder}/${arch_name}/${app_name} \
         -ldflags \
         \"-s -w -X 'main.BUILDTAGS={
