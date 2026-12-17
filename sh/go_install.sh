@@ -22,7 +22,9 @@ _rcmd() {
 target_folder="/usr"
 [[ -n "${TARGET_FOLDER}" ]] && target_folder="${TARGET_FOLDER}"
 
-tempfile="/tmp/golang.tar.gz"
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "${tmpdir}"' EXIT
+tempfile="${tmpdir}/golang.tar.gz"
 
 export GOPATH="${HOME}/go"
 export GOROOT="${target_folder}"
