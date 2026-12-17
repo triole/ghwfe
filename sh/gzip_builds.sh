@@ -11,7 +11,7 @@ if [[ -z "${target_folder}" ]]; then
   target_folder="/tmp/assets"
 fi
 target_folder="$(realpath "${target_folder}")"
-appname="$(echo ${source_folder} | grep -Po ".*(?=\/)" | grep -Po "[^/]+$")"
+appname="${APP_NAME:-$(basename "$(dirname "${source_folder}")")}"
 version_command_args=("-V" "--version" "version")
 
 printerr() {
@@ -51,17 +51,16 @@ fi
 echo "base dir: ${source_folder}"
 echo "version : ${version_no}"
 
-rcmd() {
-  echo -e "\n\033[0;93m${1}\033[0m"
-  eval ${1}
-}
-
 mkdir -p "${target_folder}"
 
-for fol in $(find "${source_folder}" -maxdepth 1 -mindepth 1 -type d); do
-  farch=$(echo "${fol}" | grep -Po "[^/]+$")
+mapfile -d '' -t folders < <(
+  find "${source_folder}" -maxdepth 1 -mindepth 1 -type d -print0
+)
+
+for fol in "${folders[@]}"; do
+  farch="$(basename "${fol}")"
   tf="${appname}_v${version_no}_${farch}"
-  cd "${fol}"
+  cd "${fol}" || exit 1
   bin="$(find "${fol}" -mindepth 1 -maxdepth 1 -type f -executable | head -n 1)"
   if [[ -z "${bin}" ]]; then
     printerr "unable to detect binary in ${fol}"
@@ -69,7 +68,9 @@ for fol in $(find "${source_folder}" -maxdepth 1 -mindepth 1 -type d); do
   fi
   sha256sum -- "${bin}" | grep -Po "^[0-9a-f]+" \
     >"${target_folder}/${tf}.sha256"
-  rcmd "tar -zcvf ${target_folder}/${tf}.tar.gz *"
+  echo -e "\n\033[0;93mtar -zcf ${target_folder}/${tf}.tar.gz\033[0m"
+  tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+    -cf - . | gzip -n >"${target_folder}/${tf}.tar.gz"
 done
 
 echo -e "\n\033[0;93mResulting files\033[0m"
