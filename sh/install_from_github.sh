@@ -49,7 +49,7 @@ is_exec() {
 
 printerr() {
   echo -e "\033[0;91m${1}\033[0m"
-  if [[ -z "${2}" ]]; then
+  if [[ -n "${2}" ]]; then
     eval "${2}"
   fi
   exit 1
