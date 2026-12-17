@@ -62,11 +62,13 @@ for fol in $(find "${source_folder}" -maxdepth 1 -mindepth 1 -type d); do
   farch=$(echo "${fol}" | grep -Po "[^/]+$")
   tf="${appname}_v${version_no}_${farch}"
   cd "${fol}"
-  find "${fol}" -mindepth 1 -maxdepth 1 -type f -executable |
-    head -n 1 |
-    xargs -i md5sum {} |
-    grep -Po "^[0-9a-f]+" \
-      >"${target_folder}/${tf}.md5"
+  bin="$(find "${fol}" -mindepth 1 -maxdepth 1 -type f -executable | head -n 1)"
+  if [[ -z "${bin}" ]]; then
+    printerr "unable to detect binary in ${fol}"
+    exit 1
+  fi
+  sha256sum -- "${bin}" | grep -Po "^[0-9a-f]+" \
+    >"${target_folder}/${tf}.sha256"
   rcmd "tar -zcvf ${target_folder}/${tf}.tar.gz *"
 done
 
