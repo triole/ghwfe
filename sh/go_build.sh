@@ -113,7 +113,7 @@ for arch in "${architectures[@]}"; do
         -ldflags \
         \"-s -w -X 'main.BUILDTAGS={
             _subversion: ${ld_git_commit_no}, author: ${ld_author},
-            build date: ${ld_date}, git hash: ${ld_git_commit_hash},
+            commit date: ${ld_date}, git hash: ${ld_git_commit_hash},
             repo url: ${ld_repo_url}, go version: ${goversion}
         }'\""
 done
